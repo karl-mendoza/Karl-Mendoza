@@ -2065,7 +2065,7 @@
         return {
           fixes: Object.entries(FIXES).map(([id, p]) => ({ id, at: at(p) })),
           vor: { id: VOR.id, freq: VOR.freq, at: at(VOR.at) },
-          airport: { id: AIRPORT.id, runway: { id: '09/27', west: at(AIRPORT.west), east: at(AIRPORT.east) }, final: at(POINTS.FI27), ctr: { center: at(CTR.center), radius: CTR.radius } },
+          airport: { id: AIRPORT.id, runway: { id: '09/27', west: at(AIRPORT.west), east: at(AIRPORT.east) }, final: at(POINTS.FI27), ctr: { center: at(CTR.center), radius: CTR.radius, label: CTR.label } },
           airways: AIRWAYS.map(a => ({ id: a.id, points: a.via.map(id => at(POINTS[id])) })),
           coast: COAST.map(at),
           ringStep: 10,

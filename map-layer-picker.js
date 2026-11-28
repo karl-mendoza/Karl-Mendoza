@@ -3,9 +3,10 @@
  *
  *   [ tile ]  ← quick toggle: shows the style you'd switch to (primary ⇄ last alternate)
  *   hover / focus / tap reveals a panel: one option per style (rendered preview +
- *   label, selected = accent border + label), an optional view toggle (3D) styled
- *   like the styles (pressed = accent border + label; while on, no style is pressed
- *   and choosing a style or the tile turns it off), then
+ *   label, selected = accent border + label), then optional view options (3D,
+ *   Airport) styled like the styles (pressed = accent border + label; at most one
+ *   at a time; while one is on, no style is pressed, and choosing a style, the
+ *   tile or the pressed view again returns to the 2D map), then
  *     "Adjust" → "Display" popover: continuous sliders (live, smooth) + Reset
  *     "More"   → "Map details" popover: overlay toggles.
  *
@@ -15,8 +16,10 @@
  *   details: [{ id, label, icon, pressed }], onDetailChange(id, on),
  *   adjustments: [{ id, label, hint, min, max, step, value, unit }], onAdjust(id, value),
  *   onResetAdjustments() → adjustments,
- *   toggle: { label, offLabel, description, pressed, onChange(on) },  // optional (the 3D view)
- * }) → { setPreviews({ id: url }), setValue(id), setToggle(on), destroy() }
+ *   views: [{ id, label, description }], activeView: id | null,       // optional (3D views)
+ *   offLabel: '2D', onViewChange(id | null),
+ *   toggle: { label, offLabel, description, pressed, onChange(on) },   // older single-view form
+ * }) → { setPreviews({ id: url }), setValue(id), setActiveView(id | null), setToggle(on), destroy() }
  */
 (() => {
   'use strict'
@@ -34,6 +37,15 @@
     + '<g fill="none" stroke="#47c9d5" stroke-width=".9" opacity=".6"><path d="M1 47 17 27h14l16 20"/><path d="M24 27v20M12 47l7-20M36 47l-7-20M13 32h22M8 38h32M4 43h40"/></g>'
     + '<path d="M28 16v16" stroke="#8de8d2" stroke-width="1" stroke-dasharray="1.6 1.6"/><ellipse cx="28" cy="33" rx="3" ry="1.1" fill="#43efbd" opacity=".55"/>'
     + '<path d="M28 7l6.5 8-6.5-2.4-6.5 2.4Z" fill="#43efbd"/></svg>'
+  // Airport view artwork: runway with centreline, parallel taxiway, terminal,
+  // tower and a parked aircraft, seen at an angle.
+  const VIEW_AIRPORT_ART = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" fill="#0b2a3d"/>'
+    + '<path d="M-4 44 52 28" stroke="#33536b" stroke-width="7"/><path d="M0 42.8 48 29.2" stroke="#dbe8f0" stroke-width=".7" stroke-dasharray="2.6 2.2"/>'
+    + '<path d="M-4 35.5 52 19.5" stroke="#e8b23a" stroke-width=".9" opacity=".85"/>'
+    + '<path d="M6 15.5 33 8l1.6 4.6-27 7.6Z" fill="#2f5470" stroke="#47c9d5" stroke-width=".7"/>'
+    + '<path d="M39.5 5v10" stroke="#47c9d5" stroke-width="2"/><path d="M37 3.6h5v2.6h-5Z" fill="#43efbd"/>'
+    + '<path d="M19 24.8l1.2-4.6 1.4.4-.5 1.9 3.6 1.4-.4 1.2-3.7-.6-.6 2.2-1.3-.4Z" fill="#43efbd"/></svg>'
+  const VIEW_ART = { '3d': VIEW_3D_ART, airport: VIEW_AIRPORT_ART }
 
   function el(tag, className, attrs = {}) {
     const node = document.createElement(tag)
@@ -51,9 +63,14 @@
       adjustments = [], onAdjust = () => {}, onResetAdjustments = null,
       toggle = null,
     } = options
+    // View options (3D views); the older single `toggle` is one view.
+    const views = options.views ?? (toggle ? [{ id: 'on', label: toggle.label, description: toggle.description }] : [])
+    const offLabel = options.offLabel ?? toggle?.offLabel
+    const onViewChange = options.onViewChange ?? (toggle ? id => toggle.onChange?.(id !== null) : () => {})
     let value = options.value ?? primary
-    let toggled = Boolean(toggle?.pressed)
-    let toggleButton = null
+    let active = options.activeView ?? (toggle?.pressed ? 'on' : null)
+    const viewButtons = new Map()
+    const viewLabel = viewId => views.find(v => v.id === viewId)?.label ?? viewId
     let alternate = options.alternate ?? styles.find(s => s.id !== primary)?.id
     let previews = {}
     const id = `asd-layers-${++uid}`
@@ -118,19 +135,20 @@
       return sheet
     }
 
-    // View toggle (3D), right after the styles and styled like them.
-    if (toggle) {
-      toggleButton = el('button', 'asd-layers-option asd-layers-toggle', {
-        type: 'button', 'aria-pressed': 'false', title: toggle.description || toggle.label,
-        'aria-label': `${toggle.label} view${toggle.description ? `: ${toggle.description}` : ''}`,
+    // View options (3D, Airport), right after the styles and styled like them.
+    for (const v of views) {
+      const b = el('button', 'asd-layers-option asd-layers-view', {
+        type: 'button', 'aria-pressed': 'false', title: v.description || v.label, 'data-view': v.id,
+        'aria-label': `${v.label} view${v.description ? `: ${v.description}` : ''}`,
       })
       const thumb = el('span', 'asd-layers-thumb asd-layers-thumb--art')
-      thumb.innerHTML = VIEW_3D_ART
+      thumb.innerHTML = VIEW_ART[v.id] ?? VIEW_3D_ART
       const name = el('span', 'asd-layers-name')
-      name.textContent = toggle.label
-      toggleButton.append(thumb, name)
-      on(toggleButton, 'click', () => setToggled(!toggled, true))
-      panel.append(toggleButton)
+      name.textContent = v.label
+      b.append(thumb, name)
+      on(b, 'click', () => setActive(active === v.id ? null : v.id, true))
+      viewButtons.set(v.id, b)
+      panel.append(b)
     }
 
     if (adjustments.length || details.length) panel.append(el('span', 'asd-layers-divider', { 'aria-hidden': 'true' }))
@@ -217,26 +235,28 @@
 
     /* --------------------------------------------------------- state ------ */
     function render() {
-      // While the toggle (3D) is on, the tile offers the way back: the 2D style in use.
-      const target = toggled ? value : value === primary ? alternate : primary
-      tileLabel.textContent = toggled && toggle.offLabel ? toggle.offLabel : labelOf(target)
-      const current = toggled ? toggle.label : labelOf(value)
-      tile.setAttribute('aria-label', coarse.matches ? `Map styles (current: ${current})` : toggled ? `Back to the 2D map (${labelOf(target)})` : `Switch map style to ${labelOf(target)}`)
+      // While a view (3D, Airport) is on, the tile offers the way back: the 2D style in use.
+      const viewOn = Boolean(active)
+      const target = viewOn ? value : value === primary ? alternate : primary
+      tileLabel.textContent = viewOn && offLabel ? offLabel : labelOf(target)
+      const current = viewOn ? viewLabel(active) : labelOf(value)
+      tile.setAttribute('aria-label', coarse.matches ? `Map styles (current: ${current})` : viewOn ? `Back to the 2D map (${labelOf(target)})` : `Switch map style to ${labelOf(target)}`)
       tile.dataset.target = target
       setImg(tileImg, previews[target])
       for (const [styleId, b] of optionButtons) {
-        b.setAttribute('aria-pressed', String(!toggled && styleId === value))
+        b.setAttribute('aria-pressed', String(!viewOn && styleId === value))
         setImg(b.querySelector('img'), previews[styleId])
       }
-      toggleButton?.setAttribute('aria-pressed', String(toggled))
+      for (const [viewId, b] of viewButtons) b.setAttribute('aria-pressed', String(viewId === active))
     }
 
-    /** Turns the view toggle on or off; `notify` reports it (user actions). */
-    function setToggled(next, notify) {
-      if (!toggle || toggled === Boolean(next)) return
-      toggled = Boolean(next)
+    /** Shows a view (or none: the 2D map); `notify` reports it (user actions). */
+    function setActive(next, notify) {
+      const nextId = next && viewButtons.has(next) ? next : null
+      if (nextId === active) return
+      active = nextId
       render()
-      if (notify) toggle.onChange?.(toggled)
+      if (notify) onViewChange(active)
     }
 
     function setImg(img, src) {
@@ -245,14 +265,14 @@
     }
 
     function select(styleId) {
-      // A style (or the tile) also leaves the toggled view (3D): the style first,
-      // so the 2D map comes back already showing it.
+      // A style (or the tile) also leaves a 3D view: the style first, so the 2D
+      // map comes back already showing it.
       if (styleId !== value) {
         value = styleId
         if (styleId !== primary) alternate = styleId
         onChange(styleId)
       }
-      if (toggled) setToggled(false, true)
+      if (active) setActive(null, true)
       render()
     }
 
@@ -339,9 +359,13 @@
         if (styleId !== primary) alternate = styleId
         render()
       },
-      /** Shows the view toggle (3D) on or off without reporting it. */
+      /** Shows a view (3D, Airport) or none (the 2D map) without reporting it. */
+      setActiveView(viewId) {
+        setActive(viewId ?? null, false)
+      },
+      /** Older single-view form: the first view on or off. */
       setToggle(on) {
-        setToggled(on, false)
+        setActive(on ? views[0]?.id ?? null : null, false)
       },
       destroy() {
         for (const off of cleanup) off()
