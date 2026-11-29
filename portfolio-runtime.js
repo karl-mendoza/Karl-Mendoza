@@ -267,7 +267,7 @@
         airport: {
           adjust: ['background', 'map', 'traffic', 'speed'],
           details: ['weather', 'labels'],
-          hints: { background: 'Clouds and their shadows', map: 'Place, stand and taxiway labels', traffic: 'Data blocks', speed: 'Operations rate: aircraft and vehicles' },
+          hints: { background: 'Clouds, their shadows, rain and snow', map: 'Place, stand and taxiway labels', traffic: 'Data blocks', speed: 'Operations rate: aircraft and vehicles' },
         },
         '3d': {
           adjust: ['background', 'map', 'grid', 'traffic', 'speed'],
