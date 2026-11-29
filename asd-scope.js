@@ -10,10 +10,10 @@
  *
  * All data is illustrative (fictional fixes, airport and callsigns).
  *
- * Display styles (ATM/ATC backgrounds), cross-faded when switched:
- *   radar (standard scope) · sectors (airspace volumes, frequencies, limits) ·
+ * Display styles (ATM/ATC backgrounds), cross-faded when switched, in picker order:
  *   terrain (hill-shaded relief, contours, spot heights and MSA; blue / violet
- *   line work), where the ACTIVE technologies fly.
+ *   line work), where the ACTIVE technologies fly · radar (standard scope) ·
+ *   sectors (airspace volumes, frequencies, limits).
  * Overlays ("map details"): airways & fixes, airspace, range rings, weather,
  * track labels. Geography comes from public/asd-world.js (generated in time
  * slices; world-dependent layers fade in when ready).
@@ -109,11 +109,12 @@
   ]
   const CTR = { center: [34, -20], radius: 8, label: 'KMND CTR · TWR 118.300 · SFC–2500' }
 
-  // Display styles (single choice) and overlays (independent toggles).
+  // Display styles (single choice), in the picker's order — after its 3D views (Aerodrome 3D,
+  // Airspace 3D): Terrain, then Radar and Sectors. Overlays (independent toggles) below.
   const STYLES = [
+    { id: 'terrain', label: 'Terrain', description: 'Hill-shaded relief, contours, spot heights and MSA; the ACTIVE technologies fly here' },
     { id: 'radar', label: 'Radar', description: 'Standard radar scope' },
     { id: 'sectors', label: 'Sectors', description: 'Sector volumes, frequencies and limits' },
-    { id: 'terrain', label: 'Terrain', description: 'Hill-shaded relief, contours, spot heights and MSA; the ACTIVE technologies fly here' },
   ]
   const STYLE_IDS = new Set(STYLES.map(s => s.id))
 
@@ -1742,10 +1743,19 @@
       hero.style.setProperty('--asd-grid', String(Math.round(adjust.grid) / 100))
     }
 
+    // Adjust and More also drive the 3D views (src/asd3d): they read these values and listen for changes.
+    const displayListeners = new Set()
+    const displaySnapshot = () => ({ adjust: { ...adjustTarget }, details: { ...layers } })
+    const notifyDisplay = () => {
+      const snap = displaySnapshot()
+      for (const fn of displayListeners) fn(snap)
+    }
+
     function setAdjustment(id, value) {
       const def = ADJUSTMENTS.find(a => a.id === id)
       if (!def || !Number.isFinite(value)) return
       adjustTarget[id] = clamp(value, def.min, def.max)
+      notifyDisplay()
       if (!shouldRun()) {
         adjust[id] = adjustTarget[id]
         if (id === 'grid') applyGrid()
@@ -2036,6 +2046,16 @@
         layers[id] = Boolean(on)
         mapKey = ''
         requestStaticDraw()
+        notifyDisplay()
+      },
+      /** Adjust values (targets) and map details, as the 3D views apply them. */
+      get display() {
+        return displaySnapshot()
+      },
+      /** Called with the display values whenever an adjustment or a map detail changes. */
+      onDisplayChange(fn) {
+        displayListeners.add(fn)
+        return () => displayListeners.delete(fn)
       },
       /** Rendered style previews ({ id: dataURL }); called now and whenever they change. */
       onPreviews(fn) {

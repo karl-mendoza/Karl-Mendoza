@@ -255,11 +255,26 @@
       adjustments: scope.adjustments,
       onAdjust: (id, value) => scope.setAdjustment(id, value),
       onResetAdjustments: () => scope.resetAdjustments(),
-      // 3D views (src/asd3d): modes over the ASD background, not styles.
+      // 3D views (src/asd3d): modes over the ASD background, not styles. They lead the row:
+      // Aerodrome 3D (where the page opens), Airspace 3D, then the 2D styles.
       views: [
-        { id: '3d', label: 'Airspace 3D', description: 'Interactive 3D view of the airspace: the active technology traffic at its flight levels' },
         { id: 'airport', label: 'Aerodrome 3D', description: 'Interactive 3D view of KMND aerodrome operations: the active technologies land, taxi, turn round and take off' },
+        { id: '3d', label: 'Airspace 3D', description: 'Interactive 3D view of the airspace: the active technology traffic at its flight levels' },
       ],
+      viewsFirst: true,
+      // Adjust and More in each 3D view: only what applies there (src/asd3d reads scope.display).
+      viewControls: {
+        airport: {
+          adjust: ['background', 'map', 'traffic', 'speed'],
+          details: ['weather', 'labels'],
+          hints: { background: 'Clouds and their shadows', map: 'Place, stand and taxiway labels', traffic: 'Data blocks', speed: 'Operations rate: aircraft and vehicles' },
+        },
+        '3d': {
+          adjust: ['background', 'map', 'grid', 'traffic', 'speed'],
+          details: ['airways', 'rings', 'labels'],
+          hints: { background: 'Ground and land', map: 'Rings, airways, fixes, coastline and map labels', grid: 'Ground grid', traffic: 'Data blocks', speed: 'Simulation rate' },
+        },
+      },
       offLabel: '2D',
       onViewChange: id => setView(id ?? '2d'),
     })

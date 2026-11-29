@@ -17,7 +17,8 @@
  *   adjustments: [{ id, label, hint, min, max, step, value, unit }], onAdjust(id, value),
  *   onResetAdjustments() → adjustments,
  *   views: [{ id, label, description }], activeView: id | null,       // optional (3D views)
- *   offLabel: '2D', onViewChange(id | null),
+ *   offLabel: '2D', onViewChange(id | null), viewsFirst: false,          // viewsFirst: views lead the row
+ *   viewControls: { [viewId]: { adjust: [id], details: [id], hints: { id: text } } }, // what Adjust and More offer in a view
  *   toggle: { label, offLabel, description, pressed, onChange(on) },   // older single-view form
  * }) → { setPreviews({ id: url }), setValue(id), setActiveView(id | null), setToggle(on), destroy() }
  */
@@ -108,6 +109,18 @@
       panel.append(b)
     }
 
+    // In a 3D view, Adjust and More list only what applies there (options.viewControls), with its hints.
+    const adjustRows = new Map() // id → { row, hint, text }
+    const detailButtons = new Map() // id → button
+    function applyViewControls() {
+      const c = active ? options.viewControls?.[active] : null
+      for (const [aid, r] of adjustRows) {
+        r.row.hidden = Boolean(c) && !c.adjust?.includes(aid)
+        r.hint.textContent = c?.hints?.[aid] ?? r.text
+      }
+      for (const [did, b] of detailButtons) b.hidden = Boolean(c) && !c.details?.includes(did)
+    }
+
     // Popovers ("Adjust" → Display sliders, "More" → Map details).
     const popovers = new Map() // name → { trigger, sheet, first() }
     const iconOption = (cls, label, aria, icon, sheetId) => {
@@ -136,7 +149,9 @@
       return sheet
     }
 
-    // View options (3D, Airport), right after the styles and styled like them.
+    // View options (Aerodrome 3D, Airspace 3D), styled like the styles: right after them, or
+    // (viewsFirst) leading the row in the order given.
+    const firstStyle = optionButtons.values().next().value
     for (const v of views) {
       const b = el('button', 'asd-layers-option asd-layers-view', {
         type: 'button', 'aria-pressed': 'false', title: v.description || v.label, 'data-view': v.id,
@@ -149,7 +164,8 @@
       b.append(thumb, name)
       on(b, 'click', () => setActive(active === v.id ? null : v.id, true))
       viewButtons.set(v.id, b)
-      panel.append(b)
+      if (options.viewsFirst && firstStyle) panel.insertBefore(b, firstStyle)
+      else panel.append(b)
     }
 
     if (adjustments.length || details.length) panel.append(el('span', 'asd-layers-divider', { 'aria-hidden': 'true' }))
@@ -184,6 +200,7 @@
         })
         paint(a, input, out)
         inputs.set(a.id, { a, input, out })
+        adjustRows.set(a.id, { row, hint, text: a.hint || '' })
         row.append(head, input, hint)
         list.append(row)
       }
@@ -222,6 +239,7 @@
           b.setAttribute('aria-pressed', String(pressed))
           onDetailChange(d.id, pressed)
         })
+        detailButtons.set(d.id, b)
         grid.append(b)
       }
       sheet.append(grid)
@@ -232,6 +250,7 @@
 
     root.append(tile, panel)
     for (const { sheet } of popovers.values()) root.append(sheet)
+    applyViewControls()
     host.append(root)
 
     /* --------------------------------------------------------- state ------ */
@@ -256,6 +275,7 @@
       const nextId = next && viewButtons.has(next) ? next : null
       if (nextId === active) return
       active = nextId
+      applyViewControls()
       render()
       if (notify) onViewChange(active)
     }
