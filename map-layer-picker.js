@@ -11,8 +11,8 @@
  *     "More"   → "Map details" popover: overlay toggles.
  *
  * KMMapLayerPicker.mount(host, {
- *   styles: [{ id, label, description }], value, primary: 'radar', alternate: 'terrain',
- *   onChange(id),
+ *   styles: [{ id, label, description }], value, primary: 'radar', alternate: 'technology',
+ *   onChange(id), onOpen(),                                                 // onOpen: the panel opened
  *   details: [{ id, label, icon, pressed }], onDetailChange(id, on),
  *   adjustments: [{ id, label, hint, min, max, step, value, unit }], onAdjust(id, value),
  *   onResetAdjustments() → adjustments,
@@ -37,7 +37,7 @@
     + '<g fill="none" stroke="#47c9d5" stroke-width=".9" opacity=".6"><path d="M1 47 17 27h14l16 20"/><path d="M24 27v20M12 47l7-20M36 47l-7-20M13 32h22M8 38h32M4 43h40"/></g>'
     + '<path d="M28 16v16" stroke="#8de8d2" stroke-width="1" stroke-dasharray="1.6 1.6"/><ellipse cx="28" cy="33" rx="3" ry="1.1" fill="#43efbd" opacity=".55"/>'
     + '<path d="M28 7l6.5 8-6.5-2.4-6.5 2.4Z" fill="#43efbd"/></svg>'
-  // Airport view artwork: runway with centreline, parallel taxiway, terminal,
+  // Aerodrome 3D view artwork: runway with centreline, parallel taxiway, terminal,
   // tower and a parked aircraft, seen at an angle.
   const VIEW_AIRPORT_ART = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" fill="#0b2a3d"/>'
     + '<path d="M-4 44 52 28" stroke="#33536b" stroke-width="7"/><path d="M0 42.8 48 29.2" stroke="#dbe8f0" stroke-width=".7" stroke-dasharray="2.6 2.2"/>'
@@ -66,6 +66,7 @@
     // View options (3D views); the older single `toggle` is one view.
     const views = options.views ?? (toggle ? [{ id: 'on', label: toggle.label, description: toggle.description }] : [])
     const offLabel = options.offLabel ?? toggle?.offLabel
+    const onOpen = options.onOpen ?? (() => {})
     const onViewChange = options.onViewChange ?? (toggle ? id => toggle.onChange?.(id !== null) : () => {})
     let value = options.value ?? primary
     let active = options.activeView ?? (toggle?.pressed ? 'on' : null)
@@ -284,6 +285,7 @@
       if (open === next) return
       open = next
       root.classList.toggle('is-open', open)
+      if (open) onOpen()
       panel.inert = !open
       tile.setAttribute('aria-expanded', String(open))
       if (!open) setPopover(null)

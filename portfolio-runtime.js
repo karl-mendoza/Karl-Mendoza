@@ -248,6 +248,8 @@
       primary: 'radar',
       alternate: 'technology',
       onChange: id => scope.setStyle(id),
+      // Its thumbnails show the Technology relief: build it when the picker first opens, not on page load.
+      onOpen: () => scope.prepareStyle?.('technology'),
       details: scope.details,
       onDetailChange: (id, on) => scope.setLayer(id, on),
       adjustments: scope.adjustments,
@@ -256,7 +258,7 @@
       // 3D views (src/asd3d): modes over the ASD background, not styles.
       views: [
         { id: '3d', label: '3D', description: 'Interactive 3D view of the active technology traffic' },
-        { id: 'airport', label: 'Airport', description: 'Interactive 3D view of KMND airport with the active technologies at their stands' },
+        { id: 'airport', label: 'Aerodrome 3D', description: 'Interactive 3D view of KMND aerodrome operations: the active technologies land, taxi, turn round and take off' },
       ],
       offLabel: '2D',
       onViewChange: id => setView(id ?? '2d'),

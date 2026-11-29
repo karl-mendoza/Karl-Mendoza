@@ -12,9 +12,8 @@
  *
  * Display styles (ATM/ATC backgrounds), cross-faded when switched:
  *   radar (standard scope) · sectors (airspace volumes, frequencies, limits) ·
- *   terrain (relief, contours, spot heights, MSA) · technology (the terrain
- *   picture, background colours and effects; blue / violet line work) · geo (land/sea, rivers,
- *   towns, roads) · declutter (map faded so traffic stands out).
+ *   technology (hill-shaded relief, contours, spot heights and MSA; blue /
+ *   violet line work).
  * Overlays ("map details"): airways & fixes, airspace, range rings, weather,
  * track labels. Geography comes from public/asd-world.js (generated in time
  * slices; world-dependent layers fade in when ready).
@@ -114,10 +113,7 @@
   const STYLES = [
     { id: 'radar', label: 'Radar', description: 'Standard radar scope' },
     { id: 'sectors', label: 'Sectors', description: 'Sector volumes, frequencies and limits' },
-    { id: 'terrain', label: 'Terrain', description: 'Relief, contours, spot heights and MSA' },
     { id: 'technology', label: 'Technology', description: 'Terrain relief, contours and MSA in a technology palette' },
-    { id: 'geo', label: 'Geographic', description: 'Coastline, rivers, towns and roads' },
-    { id: 'declutter', label: 'Declutter', description: 'Map faded so traffic stands out' },
   ]
   const STYLE_IDS = new Set(STYLES.map(s => s.id))
 
@@ -238,7 +234,7 @@
     // Previous style's map layer, kept for the cross-fade.
     const prevMapCanvas = document.createElement('canvas')
     const prevMapCtx = prevMapCanvas.getContext('2d')
-    // Background fills (terrain/geo rasters, sector tints): composited under
+    // Background fills (relief rasters, sector tints): composited under
     // everything, with a lighter legibility mask than the detail layer.
     const baseCanvas = document.createElement('canvas')
     const baseCtx = baseCanvas.getContext('2d')
@@ -264,7 +260,9 @@
     let drawPaused = false // 3D view open: the simulation keeps running, the 2D picture is not drawn
     // Map details on load: all overlays on (incl. airways & fixes and weather).
     const layers = { airways: true, airspace: true, rings: true, weather: true, labels: true }
-    let style = 'technology' // default hero background style (on page load)
+    // Default 2D style on page load: plain Radar. The page opens in the Aerodrome 3D view, and the
+    // Technology relief is only built when Technology is chosen (or the style picker opens).
+    let style = 'radar'
     let fade = null // { from, start, key } while cross-fading between styles
     let scaleBottom = 0 // y of the scale bar (inside the first screen)
     let copyRect = null // hero copy column (hero px), kept clear of map labels
@@ -294,7 +292,7 @@
       ...worldOptions,
       res: 1,
       skipRivers: true,
-      styles: ['technology'], // both themes: an early theme toggle never shows a gap
+      styles: style === 'technology' ? ['technology'] : [], // relief rasters only for a relief style
     })
     let world = firstWorld
     let worldReadyAt = 0
@@ -410,7 +408,6 @@
       c.lineCap = 'round'
       c.lineJoin = 'round'
       if ('letterSpacing' in c) c.letterSpacing = '1px'
-      if (styleId === 'declutter') c.globalAlpha = 0.34
       const poly = (points, close) => tracePoly(c, points, close)
 
       const wa = worldAlpha(preview)
@@ -450,90 +447,19 @@
         c.stroke()
       }
       for (const set of world.contours) {
-        if (styleId === 'terrain') {
-          if (set.kind === 'land') segments(set, pal.contour, 0.8)
-          else if (set.kind === 'index') segments(set, pal.contourIndex, 1.15)
-          else if (set.kind === 'depth') segments(set, pal.depth, 0.8)
-        } else if (styleId === 'technology') {
-          // Same line work as terrain, in the technology colours.
+        if (styleId === 'technology') {
           if (set.kind === 'land') segments(set, pal.tech.contour, 0.8)
           else if (set.kind === 'index') segments(set, pal.tech.contourIndex, 1.15)
           else if (set.kind === 'depth') segments(set, pal.tech.depth, 0.8)
-        } else if (styleId === 'geo' && set.kind === 'depth' && set.level === -600) {
-          segments(set, pal.depth, 0.8)
         }
       }
-      const strong = styleId === 'terrain' || styleId === 'geo'
       const coastSet = world.contours.find(s => s.kind === 'coast')
       if (styleId === 'technology') {
         if (coastSet) segments(coastSet, pal.tech.coastline, 1.25)
-      } else if (coastSet) segments(coastSet, strong ? pal.coastline : pal.coast, strong ? 1.25 : 1.1)
-      if (styleId === 'geo') drawRiversRoadsTowns(c, preview)
-      if (styleId === 'terrain') drawTerrainAnnotations(c, preview)
+      } else if (coastSet) segments(coastSet, pal.coast, 1.1)
       if (styleId === 'technology') drawTerrainAnnotations(c, preview, pal.tech)
     }
 
-    function drawRiversRoadsTowns(c, preview) {
-      // Rivers widen downstream.
-      c.strokeStyle = pal.river
-      for (const river of world.rivers) {
-        const n = river.length
-        for (let k = 0; k < 3; k++) {
-          const a = Math.floor((n * k) / 3)
-          const b = Math.min(n - 1, Math.floor((n * (k + 1)) / 3) + 1)
-          c.lineWidth = 0.7 + k * 0.6
-          c.beginPath()
-          for (let i = a; i <= b; i++) {
-            const [x, y] = river[i]
-            if (i === a) c.moveTo(toX(x), toY(y))
-            else c.lineTo(toX(x), toY(y))
-          }
-          c.stroke()
-        }
-      }
-      // Roads: cased motorways over ordinary roads.
-      const trace = road => {
-        c.beginPath()
-        road.pts.forEach(([x, y], i) => (i ? c.lineTo(toX(x), toY(y)) : c.moveTo(toX(x), toY(y))))
-      }
-      for (const road of world.roads) {
-        if (road.kind !== 'road') continue
-        trace(road)
-        c.strokeStyle = pal.road
-        c.lineWidth = 1.1
-        c.stroke()
-      }
-      for (const road of world.roads) {
-        if (road.kind !== 'motorway') continue
-        trace(road)
-        c.strokeStyle = pal.motorwayCasing
-        c.lineWidth = 3.4
-        c.stroke()
-        trace(road)
-        c.strokeStyle = pal.motorway
-        c.lineWidth = 1.8
-        c.stroke()
-      }
-      // Towns
-      c.textAlign = 'left'
-      c.textBaseline = 'middle'
-      for (const t of world.towns) {
-        const px = toX(t.x)
-        const py = toY(t.y)
-        if (!onScreen(px, py, 80)) continue
-        c.fillStyle = pal.town
-        c.beginPath()
-        c.arc(px, py, 1.8 + t.size * 1.6, 0, TAU)
-        c.fill()
-        if (!preview) {
-          c.font = `600 ${t.size >= 0.7 ? 10 : 9}px ${FONT}`
-          c.fillStyle = pal.townLabel
-          c.fillText(t.name, px + 7, py - 7)
-        }
-      }
-    }
-
-    // `colors`: line and label colours (terrain: the palette itself; technology: pal.tech).
     function drawTerrainAnnotations(c, preview, colors = pal) {
       // Spot heights
       c.textAlign = 'left'
@@ -883,7 +809,7 @@
     }
 
     // A style raster the current world has not built yet (the quick first-pass
-    // world builds Terrain only): build it once, then redraw and refresh previews.
+    // world builds Technology only): build it once, then redraw and refresh previews.
     let rasterJob = {}
     function ensureRaster(styleId) {
       const w = world
@@ -897,7 +823,7 @@
       })
     }
 
-    /** Background fills of a style (terrain/technology/geo rasters, sector tints) into `c`. */
+    /** Background fills of a style (the technology relief raster, sector tints) into `c`. */
     function renderBase(c, styleId, alpha, { preview = false } = {}) {
       if (alpha <= 0) return
       c.save()
@@ -917,24 +843,17 @@
         c.beginPath()
         c.arc(toX(CTR.center[0]), toY(CTR.center[1]), CTR.radius * S, 0, TAU)
         c.fill()
-      } else if ((styleId === 'terrain' || styleId === 'technology' || styleId === 'geo') && world?.ready) {
+      } else if (styleId === 'technology' && world?.ready) {
         c.globalAlpha = alpha * worldAlpha(preview)
         const raster = world.raster(styleId, theme)
         if (raster) drawRaster(c, raster)
-        else ensureRaster(styleId) // e.g. Technology picked before the full world is ready
+        // A thumbnail never starts the build (see prepareStyle); the style in use does.
+        else if (!preview) ensureRaster(styleId) // e.g. Technology picked before the full world is ready
         // Zoomed-in detail: a full-resolution render of the visible area.
         if (!preview && refined && refined.style === styleId && refined.theme === theme) {
           c.globalAlpha = alpha * worldAlpha() * ramp(refined.readyAt, 320)
           c.imageSmoothingQuality = 'high'
           c.drawImage(refined.canvas, toX(refined.x0), toY(refined.y1), (refined.x1 - refined.x0) * S, (refined.y1 - refined.y0) * S)
-        }
-        if (styleId === 'geo') {
-          c.globalAlpha = alpha * worldAlpha(preview)
-          c.fillStyle = pal.urban
-          for (const t of world.towns) {
-            tracePoly(c, t.area.map(([dx, dy]) => [t.x + dx, t.y + dy]), true)
-            c.fill()
-          }
         }
       }
       c.restore()
@@ -947,7 +866,7 @@
     }
 
     function runRefine() {
-      if (!world?.ready || (style !== 'terrain' && style !== 'technology' && style !== 'geo')) return
+      if (!world?.ready || style !== 'technology') return
       syncCamera()
       // Only when the shared raster would be visibly magnified.
       if ((S / world.res) * dpr < 2.2) {
@@ -978,10 +897,7 @@
     const PREVIEW_VIEWS = {
       radar: { center: [2, -6], span: 90, layers: { rings: true, airways: true, airspace: false } },
       sectors: { center: [-12, -4], span: 230, layers: { rings: false, airways: false, airspace: true } },
-      terrain: { center: [42, 22], span: 110, layers: { rings: false, airways: false, airspace: false } },
       technology: { center: [-60, 34], span: 110, layers: { rings: false, airways: false, airspace: false } },
-      geo: { center: [22, -32], span: 110, layers: { rings: false, airways: false, airspace: false } },
-      declutter: { center: [2, -6], span: 90, layers: { rings: true, airways: true, airspace: false } },
     }
 
     /** The Technology style's own mark in its preview: a small microchip, bottom right. */
@@ -1785,18 +1701,18 @@
       // Background fills go underneath everything. They get a lighter
       // legibility mask (≈55%) so behind the hero copy they blend towards the
       // hero background rather than vanishing.
-      const hasBase = style === 'sectors' || style === 'terrain' || style === 'technology' || style === 'geo' || (fade && fade.from !== 'radar' && fade.from !== 'declutter')
+      const hasBase = style === 'sectors' || style === 'technology' || (fade && fade.from !== 'radar')
       if (!hasBase) return
       baseCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
       baseCtx.globalCompositeOperation = 'source-over'
       baseCtx.globalAlpha = 1
       baseCtx.clearRect(0, 0, W, H)
       // Cross-fade without a see-through dip: a same-style fade (world upgrade)
-      // draws the fills once; into an opaque style (terrain/geo rasters) the
+      // draws the fills once; into an opaque style (the relief raster) the
       // outgoing fills stay at full strength underneath the incoming ones.
       const styleFade = fade && fade.from !== style
       if (styleFade) {
-        const opaqueIncoming = style === 'terrain' || style === 'technology' || style === 'geo'
+        const opaqueIncoming = style === 'technology'
         renderBase(baseCtx, fade.from, (opaqueIncoming ? 1 : 1 - p) * BA)
       }
       renderBase(baseCtx, style, (styleFade ? p : 1) * BA)
@@ -1991,7 +1907,7 @@
           adoptWorld(firstWorld, { crossfade: false })
           requestAnimationFrame(() => requestAnimationFrame(reveal))
           // Full resolution next, in the background.
-          const fullWorld = window.KMAsdWorld.create({ ...worldOptions, res: window.innerWidth < 720 ? 2 : 3 })
+          const fullWorld = window.KMAsdWorld.create({ ...worldOptions, res: window.innerWidth < 720 ? 2 : 3, styles: style === 'technology' ? ['technology'] : [] })
           return fullWorld.build().then(() => adoptWorld(fullWorld, { crossfade: true }))
         })
         .catch(error => {
@@ -2034,6 +1950,10 @@
         return style
       },
       setStyle,
+      /** Builds a style's background (the Technology relief) ahead of use, e.g. when the style picker opens. */
+      prepareStyle(id) {
+        if (id === 'technology' && world?.ready && !world.raster(id, theme)) ensureRaster(id)
+      },
       /** Called with the new style id whenever it changes (from any source). */
       onStyleChange(fn) {
         styleListeners.add(fn)
