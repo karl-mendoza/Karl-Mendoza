@@ -246,10 +246,10 @@
       styles: scope.styles,
       value: scope.style,
       primary: 'radar',
-      alternate: 'technology',
+      alternate: 'terrain',
       onChange: id => scope.setStyle(id),
-      // Its thumbnails show the Technology relief: build it when the picker first opens, not on page load.
-      onOpen: () => scope.prepareStyle?.('technology'),
+      // Its thumbnails show the Terrain relief: build it when the picker first opens, not on page load.
+      onOpen: () => scope.prepareStyle?.('terrain'),
       details: scope.details,
       onDetailChange: (id, on) => scope.setLayer(id, on),
       adjustments: scope.adjustments,
@@ -257,7 +257,7 @@
       onResetAdjustments: () => scope.resetAdjustments(),
       // 3D views (src/asd3d): modes over the ASD background, not styles.
       views: [
-        { id: '3d', label: '3D', description: 'Interactive 3D view of the active technology traffic' },
+        { id: '3d', label: 'Airspace 3D', description: 'Interactive 3D view of the airspace: the active technology traffic at its flight levels' },
         { id: 'airport', label: 'Aerodrome 3D', description: 'Interactive 3D view of KMND aerodrome operations: the active technologies land, taxi, turn round and take off' },
       ],
       offLabel: '2D',

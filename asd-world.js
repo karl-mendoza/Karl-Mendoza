@@ -9,8 +9,8 @@
  *     every 5000 ft), depth contours, rivers (steepest-descent flow), towns,
  *     urban areas, roads, spot heights and the airport MSA (25 NM, 4 sectors,
  *     highest terrain + 1000 ft rounded up to 100 ft);
- *   - hypsometric + hill-shaded rasters per theme for the technology style
- *     (the terrain ramps below), plus on-demand
+ *   - hypsometric + hill-shaded rasters per theme for the terrain style,
+ *     plus on-demand
  *     high-resolution "refine" rasters for the visible area when zoomed in.
  *
  * Generation is time-sliced (cooperative generators) so it never blocks the
@@ -146,12 +146,6 @@
         water: [[0, 206, 228, 240], [600, 188, 214, 232], [3000, 164, 196, 222]],
         land: [[0, 214, 234, 212], [800, 224, 236, 204], [2500, 234, 228, 192], [5000, 222, 204, 170], [8000, 206, 188, 166], [11000, 238, 234, 228]],
       },
-    },
-    // Technology: the terrain relief (same elevation steps and hillshade) with
-    // the terrain's greenish background colours; only its line work, labels and
-    // chip mark use the technology palette (pal.tech in asd-scope.js).
-    get technology() {
-      return this.terrain
     },
   }
 
@@ -551,8 +545,8 @@
         return [c[1], c[2], c[3]]
       }
       const c = ramp(rampSet.land, e)
-      // The relief style (technology) has the strong hillshade.
-      const relief = style === 'technology'
+      // The relief style (terrain) has the strong hillshade.
+      const relief = style === 'terrain'
       const strength = relief ? (theme === 'dark' ? 0.55 : 0.32) : theme === 'dark' ? 0.22 : 0.12
       const s = 1 + (shade - 1) * strength
       return [c[1] * s, c[2] * s, c[3] * s]
@@ -591,7 +585,7 @@
 
     /**
      * Builds a style/theme raster this world skipped (the quick first-pass
-     * world builds technology only), time-sliced; resolves when it is ready.
+     * world builds terrain only), time-sliced; resolves when it is ready.
      */
     const pendingRasters = new Map()
     world.ensureRaster = (style, theme) => {
@@ -657,7 +651,7 @@
           buildTowns()
           buildMsa()
           world.progress = 0.75
-          for (const style of options.styles ?? ['technology']) {
+          for (const style of options.styles ?? ['terrain']) {
             for (const theme of options.themeOrder ?? ['dark', 'light']) yield* buildRaster(style, theme)
           }
           world.progress = 1

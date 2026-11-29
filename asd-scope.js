@@ -12,8 +12,8 @@
  *
  * Display styles (ATM/ATC backgrounds), cross-faded when switched:
  *   radar (standard scope) · sectors (airspace volumes, frequencies, limits) ·
- *   technology (hill-shaded relief, contours, spot heights and MSA; blue /
- *   violet line work).
+ *   terrain (hill-shaded relief, contours, spot heights and MSA; blue / violet
+ *   line work), where the ACTIVE technologies fly.
  * Overlays ("map details"): airways & fixes, airspace, range rings, weather,
  * track labels. Geography comes from public/asd-world.js (generated in time
  * slices; world-dependent layers fade in when ready).
@@ -22,7 +22,7 @@
  * style, setStyle(id), details, setLayer(id, on), onPreviews(fn), stats(),
  * setTechnologies(list), attachViewport(KMMapViewport), geography, traffic(),
  * palette, setDrawingPaused(on) }. Technology strips
- * set to ACTIVE (Technology Bays) fly as traffic on the Technology style. The
+ * set to ACTIVE (Technology Bays) fly as traffic on the Terrain style. The
  * read-only geography and traffic() snapshot feed the 3D view (src/asd3d),
  * which shows the same simulation while the 2D drawing is paused. With a viewport attached the picture
  * pans/zooms with its camera; screen-space aids (legibility mask, data
@@ -113,7 +113,7 @@
   const STYLES = [
     { id: 'radar', label: 'Radar', description: 'Standard radar scope' },
     { id: 'sectors', label: 'Sectors', description: 'Sector volumes, frequencies and limits' },
-    { id: 'technology', label: 'Technology', description: 'Terrain relief, contours and MSA in a technology palette' },
+    { id: 'terrain', label: 'Terrain', description: 'Hill-shaded relief, contours, spot heights and MSA; the ACTIVE technologies fly here' },
   ]
   const STYLE_IDS = new Set(STYLES.map(s => s.id))
 
@@ -190,13 +190,11 @@
           assumed: '#096b4a', other: 'rgba(43, 70, 88, .92)', pending: '#835000', conflict: '#9c1624',
           vfr: 'rgba(53, 85, 106, .62)', text: 'rgba(23, 42, 53, .92)', textDim: 'rgba(43, 70, 88, .94)',
           select: '#005d75', sweep: [0, 107, 74], sweepPeak: .14, wxLight: [0, 98, 123], wxHeavy: [0, 98, 123], wxAlpha: .055,
-          coastline: 'rgba(0, 82, 120, .62)', contour: 'rgba(110, 86, 50, .2)', contourIndex: 'rgba(110, 86, 50, .42)', depth: 'rgba(0, 98, 140, .18)',
-          river: 'rgba(24, 112, 182, .62)', road: 'rgba(150, 108, 40, .45)', motorway: 'rgba(196, 120, 24, .7)', motorwayCasing: 'rgba(255, 255, 255, .8)',
-          urban: 'rgba(120, 108, 96, .16)', town: 'rgba(23, 42, 53, .92)', townLabel: 'rgba(32, 48, 60, .9)', peak: 'rgba(78, 58, 28, .92)',
-          msa: 'rgba(131, 80, 0, .72)', msaLabel: '#6b4300', sectorFill: [[40, 90, 200], [0, 140, 130], [120, 70, 190], [40, 140, 70], [190, 120, 0]],
+          coastline: 'rgba(0, 82, 120, .62)', // the Airspace 3D map's coastline (src/asd3d/MapLayers.tsx)
+          sectorFill: [[40, 90, 200], [0, 140, 130], [120, 70, 190], [40, 140, 70], [190, 120, 0]],
           sectorFillAlpha: .075, sectorEdge: 'rgba(118, 80, 0, .62)', sectorName: 'rgba(104, 70, 0, .95)', freq: 'rgba(32, 48, 60, .82)', tmaFill: [0, 98, 123],
-          // Technology style: the terrain line work and labels, recoloured.
-          tech: {
+          // Terrain style: its line work and labels.
+          terrain: {
             coastline: 'rgba(10, 70, 150, .62)', contour: 'rgba(20, 70, 150, .18)', contourIndex: 'rgba(20, 70, 150, .4)', depth: 'rgba(60, 50, 160, .18)',
             peak: 'rgba(14, 50, 110, .92)', msa: 'rgba(90, 50, 170, .72)', msaLabel: '#4b2a8f',
           },
@@ -211,13 +209,11 @@
           assumed: '#43efbd', other: 'rgba(159, 183, 204, .82)', pending: '#e8b23a', conflict: '#ff5a69',
           vfr: 'rgba(159, 183, 204, .55)', text: 'rgba(220, 234, 243, .9)', textDim: 'rgba(159, 183, 204, .78)',
           select: '#e9f6ff', sweep: [70, 240, 168], sweepPeak: .11, wxLight: [64, 140, 200], wxHeavy: [232, 178, 58], wxAlpha: .11,
-          coastline: 'rgba(132, 192, 220, .58)', contour: 'rgba(170, 190, 150, .14)', contourIndex: 'rgba(196, 206, 160, .3)', depth: 'rgba(90, 150, 210, .14)',
-          river: 'rgba(86, 160, 222, .58)', road: 'rgba(206, 182, 136, .32)', motorway: 'rgba(232, 190, 110, .5)', motorwayCasing: 'rgba(4, 16, 28, .9)',
-          urban: 'rgba(170, 180, 192, .07)', town: 'rgba(220, 234, 243, .9)', townLabel: 'rgba(196, 212, 226, .82)', peak: 'rgba(226, 214, 184, .88)',
-          msa: 'rgba(232, 178, 58, .62)', msaLabel: 'rgba(240, 196, 98, .95)', sectorFill: [[70, 140, 230], [60, 200, 190], [170, 120, 230], [90, 200, 120], [230, 170, 70]],
+          coastline: 'rgba(132, 192, 220, .58)', // the Airspace 3D map's coastline (src/asd3d/MapLayers.tsx)
+          sectorFill: [[70, 140, 230], [60, 200, 190], [170, 120, 230], [90, 200, 120], [230, 170, 70]],
           sectorFillAlpha: .07, sectorEdge: 'rgba(223, 169, 54, .55)', sectorName: 'rgba(240, 200, 110, .9)', freq: 'rgba(196, 212, 226, .75)', tmaFill: [71, 201, 213],
-          // Technology style: the terrain line work and labels, recoloured.
-          tech: {
+          // Terrain style: its line work and labels.
+          terrain: {
             coastline: 'rgba(120, 210, 255, .6)', contour: 'rgba(90, 200, 255, .16)', contourIndex: 'rgba(120, 220, 255, .34)', depth: 'rgba(110, 120, 255, .16)',
             peak: 'rgba(170, 230, 255, .9)', msa: 'rgba(160, 140, 255, .62)', msaLabel: 'rgba(190, 176, 255, .95)',
           },
@@ -261,7 +257,7 @@
     // Map details on load: all overlays on (incl. airways & fixes and weather).
     const layers = { airways: true, airspace: true, rings: true, weather: true, labels: true }
     // Default 2D style on page load: plain Radar. The page opens in the Aerodrome 3D view, and the
-    // Technology relief is only built when Technology is chosen (or the style picker opens).
+    // Terrain relief is only built when Terrain is chosen (or the style picker opens).
     let style = 'radar'
     let fade = null // { from, start, key } while cross-fading between styles
     let scaleBottom = 0 // y of the scale bar (inside the first screen)
@@ -292,7 +288,7 @@
       ...worldOptions,
       res: 1,
       skipRivers: true,
-      styles: style === 'technology' ? ['technology'] : [], // relief rasters only for a relief style
+      styles: style === 'terrain' ? ['terrain'] : [], // the relief raster only for the Terrain style
     })
     let world = firstWorld
     let worldReadyAt = 0
@@ -447,20 +443,20 @@
         c.stroke()
       }
       for (const set of world.contours) {
-        if (styleId === 'technology') {
-          if (set.kind === 'land') segments(set, pal.tech.contour, 0.8)
-          else if (set.kind === 'index') segments(set, pal.tech.contourIndex, 1.15)
-          else if (set.kind === 'depth') segments(set, pal.tech.depth, 0.8)
+        if (styleId === 'terrain') {
+          if (set.kind === 'land') segments(set, pal.terrain.contour, 0.8)
+          else if (set.kind === 'index') segments(set, pal.terrain.contourIndex, 1.15)
+          else if (set.kind === 'depth') segments(set, pal.terrain.depth, 0.8)
         }
       }
       const coastSet = world.contours.find(s => s.kind === 'coast')
-      if (styleId === 'technology') {
-        if (coastSet) segments(coastSet, pal.tech.coastline, 1.25)
+      if (styleId === 'terrain') {
+        if (coastSet) segments(coastSet, pal.terrain.coastline, 1.25)
       } else if (coastSet) segments(coastSet, pal.coast, 1.1)
-      if (styleId === 'technology') drawTerrainAnnotations(c, preview, pal.tech)
+      if (styleId === 'terrain') drawTerrainAnnotations(c, preview)
     }
 
-    function drawTerrainAnnotations(c, preview, colors = pal) {
+    function drawTerrainAnnotations(c, preview, colors = pal.terrain) {
       // Spot heights
       c.textAlign = 'left'
       c.textBaseline = 'middle'
@@ -809,7 +805,7 @@
     }
 
     // A style raster the current world has not built yet (the quick first-pass
-    // world builds Technology only): build it once, then redraw and refresh previews.
+    // world builds Terrain only): build it once, then redraw and refresh previews.
     let rasterJob = {}
     function ensureRaster(styleId) {
       const w = world
@@ -823,7 +819,7 @@
       })
     }
 
-    /** Background fills of a style (the technology relief raster, sector tints) into `c`. */
+    /** Background fills of a style (the Terrain relief raster, sector tints) into `c`. */
     function renderBase(c, styleId, alpha, { preview = false } = {}) {
       if (alpha <= 0) return
       c.save()
@@ -843,12 +839,12 @@
         c.beginPath()
         c.arc(toX(CTR.center[0]), toY(CTR.center[1]), CTR.radius * S, 0, TAU)
         c.fill()
-      } else if (styleId === 'technology' && world?.ready) {
+      } else if (styleId === 'terrain' && world?.ready) {
         c.globalAlpha = alpha * worldAlpha(preview)
         const raster = world.raster(styleId, theme)
         if (raster) drawRaster(c, raster)
         // A thumbnail never starts the build (see prepareStyle); the style in use does.
-        else if (!preview) ensureRaster(styleId) // e.g. Technology picked before the full world is ready
+        else if (!preview) ensureRaster(styleId) // e.g. Terrain picked before the full world is ready
         // Zoomed-in detail: a full-resolution render of the visible area.
         if (!preview && refined && refined.style === styleId && refined.theme === theme) {
           c.globalAlpha = alpha * worldAlpha() * ramp(refined.readyAt, 320)
@@ -866,7 +862,7 @@
     }
 
     function runRefine() {
-      if (!world?.ready || style !== 'technology') return
+      if (!world?.ready || style !== 'terrain') return
       syncCamera()
       // Only when the shared raster would be visibly magnified.
       if ((S / world.res) * dpr < 2.2) {
@@ -897,10 +893,10 @@
     const PREVIEW_VIEWS = {
       radar: { center: [2, -6], span: 90, layers: { rings: true, airways: true, airspace: false } },
       sectors: { center: [-12, -4], span: 230, layers: { rings: false, airways: false, airspace: true } },
-      technology: { center: [-60, 34], span: 110, layers: { rings: false, airways: false, airspace: false } },
+      terrain: { center: [-60, 34], span: 110, layers: { rings: false, airways: false, airspace: false } },
     }
 
-    /** The Technology style's own mark in its preview: a small microchip, bottom right. */
+    /** The Terrain style's mark in its preview: a small microchip (the ACTIVE technologies fly there), bottom right. */
     function drawChipMark(c, size) {
       const s = Math.round(size * 0.3)
       const x = size - s - 4
@@ -969,7 +965,7 @@
           c.fillRect(px + 9, py - 9, 8, 2)
           c.globalAlpha = 1
         }
-        if (styleId === 'technology') drawChipMark(c, size)
+        if (styleId === 'terrain') drawChipMark(c, size) // where the ACTIVE technologies fly
       } finally {
         W = saved.W
         H = saved.H
@@ -1123,15 +1119,15 @@
 
     /* ------------------------------------------------- technology traffic -- */
     // Technology strips set to ACTIVE on the homepage's Technology Bays
-    // (src/techbays) fly as overflights on the Technology style: same symbols,
+    // (src/techbays) fly as overflights on the Terrain style: same symbols,
     // trails, vectors, hand-in, STCA, selection and data-block layout as the
     // other traffic, with a data block of CALLSIGN · NAME · ADOPTED · LEVEL ·
     // SQUAWK. They arrive with the "km:active-technologies" event (and
     // window.KMActiveTechnologies for whichever side loads first).
     let techList = [] // [{ id, callsign, name, from, lvl, squawk, gs }]
-    const techVisible = () => style === 'technology'
+    const techVisible = () => style === 'terrain'
     const shown = t => !t.tech || techVisible()
-    // On the Technology style only ACTIVE technology tracks carry a data block
+    // On the Terrain style only ACTIVE technology tracks carry a data block
     // (and can be the selected track); the usual traffic keeps its symbol,
     // trail and vector without a block. Other styles: every track has one.
     const hasBlock = t => !techVisible() || Boolean(t.tech)
@@ -1516,7 +1512,7 @@
       const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
 
       for (const t of tracks) {
-        if (!shown(t)) continue // technology tracks: Technology style only
+        if (!shown(t)) continue // technology tracks: Terrain style only
         const px = toX(t.x)
         const py = toY(t.y)
         if (px < -80 || px > W + 80 || py < -80 || py > H + 80) continue
@@ -1701,7 +1697,7 @@
       // Background fills go underneath everything. They get a lighter
       // legibility mask (≈55%) so behind the hero copy they blend towards the
       // hero background rather than vanishing.
-      const hasBase = style === 'sectors' || style === 'technology' || (fade && fade.from !== 'radar')
+      const hasBase = style === 'sectors' || style === 'terrain' || (fade && fade.from !== 'radar')
       if (!hasBase) return
       baseCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
       baseCtx.globalCompositeOperation = 'source-over'
@@ -1712,7 +1708,7 @@
       // outgoing fills stay at full strength underneath the incoming ones.
       const styleFade = fade && fade.from !== style
       if (styleFade) {
-        const opaqueIncoming = style === 'technology'
+        const opaqueIncoming = style === 'terrain'
         renderBase(baseCtx, fade.from, (opaqueIncoming ? 1 : 1 - p) * BA)
       }
       renderBase(baseCtx, style, (styleFade ? p : 1) * BA)
@@ -1907,7 +1903,7 @@
           adoptWorld(firstWorld, { crossfade: false })
           requestAnimationFrame(() => requestAnimationFrame(reveal))
           // Full resolution next, in the background.
-          const fullWorld = window.KMAsdWorld.create({ ...worldOptions, res: window.innerWidth < 720 ? 2 : 3, styles: style === 'technology' ? ['technology'] : [] })
+          const fullWorld = window.KMAsdWorld.create({ ...worldOptions, res: window.innerWidth < 720 ? 2 : 3, styles: style === 'terrain' ? ['terrain'] : [] })
           return fullWorld.build().then(() => adoptWorld(fullWorld, { crossfade: true }))
         })
         .catch(error => {
@@ -1950,9 +1946,9 @@
         return style
       },
       setStyle,
-      /** Builds a style's background (the Technology relief) ahead of use, e.g. when the style picker opens. */
+      /** Builds a style's background (the Terrain relief) ahead of use, e.g. when the style picker opens. */
       prepareStyle(id) {
-        if (id === 'technology' && world?.ready && !world.raster(id, theme)) ensureRaster(id)
+        if (id === 'terrain' && world?.ready && !world.raster(id, theme)) ensureRaster(id)
       },
       /** Called with the new style id whenever it changes (from any source). */
       onStyleChange(fn) {
@@ -2013,7 +2009,7 @@
       },
       /** The current ASD colours (DAY or NIGHT), for other renderers. */
       get palette() {
-        return { ...pal, tech: { ...pal.tech }, theme }
+        return { ...pal, terrain: { ...pal.terrain }, theme }
       },
       /** Pauses drawing the 2D picture (the simulation keeps running), e.g. while the 3D view shows. */
       setDrawingPaused(on) {

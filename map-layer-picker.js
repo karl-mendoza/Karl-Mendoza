@@ -11,7 +11,7 @@
  *     "More"   → "Map details" popover: overlay toggles.
  *
  * KMMapLayerPicker.mount(host, {
- *   styles: [{ id, label, description }], value, primary: 'radar', alternate: 'technology',
+ *   styles: [{ id, label, description }], value, primary: 'radar', alternate: 'terrain',
  *   onChange(id), onOpen(),                                                 // onOpen: the panel opened
  *   details: [{ id, label, icon, pressed }], onDetailChange(id, on),
  *   adjustments: [{ id, label, hint, min, max, step, value, unit }], onAdjust(id, value),
