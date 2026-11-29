@@ -7,6 +7,9 @@
  * "Leave site" goes away from the page. Acceptance is remembered per browser
  * (localStorage) and asked again when VERSION (the wording) or the password changes.
  *
+ * Other scripts can ask window.KMEntryGate.accepted(), and acceptance fires
+ * "km:entry-accepted" on window (the onboarding tour, src/tour/main.ts, starts then).
+ *
  * Set the password with:  npm run set-password -- "<new password>"
  * Only its SHA-256 hash is stored here. This is a client-side gate on a static
  * site (the hash is public), not access control: nothing secret depends on it.
@@ -163,6 +166,7 @@
       remember()
       dialog.close()
       dialog.remove()
+      window.dispatchEvent(new CustomEvent('km:entry-accepted'))
     })
 
     leave.addEventListener('click', () => {
@@ -173,6 +177,8 @@
     // Start at the title so screen readers announce the notice.
     title.focus({ preventScroll: true })
   }
+
+  window.KMEntryGate = { accepted }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show, { once: true })
   else show()

@@ -41,7 +41,8 @@
   })
 
   /* ------------------------------------------------- UI/UX sub-menu ---- */
-  // "03 UI/UX" plus its pages (Design System, Application User Manual): the same markup,
+  // "03 UI/UX" plus its pages (Design System, Application User Manual) and the
+  // Guided tour (src/tour: replays the onboarding tour in place): the same markup,
   // classes (`.km-nav-group*`, `.km-sub` in App.css) and keyboard behaviour as
   // src/components/site/UiuxNavItem.tsx. Dropdown on desktop, expandable list
   // in the wrapped mobile header.
@@ -60,6 +61,7 @@
   function createUiuxNavItem() {
     const group = document.createElement('li')
     group.className = 'km-nav-group'
+    group.dataset.tour = 'help'
 
     const link = document.createElement('a')
     link.className = 'asd-static-uiux relative whitespace-nowrap py-1 transition hover:text-foreground'
@@ -93,6 +95,22 @@
       item.append(pageLink)
       menu.append(item)
     }
+    // Guided tour: opens the onboarding tour here (src/tour/main.ts); the link (?tour) is the fallback.
+    const tourItem = document.createElement('li')
+    tourItem.className = 'km-sub-tour'
+    const tourLink = document.createElement('a')
+    tourLink.href = new URL('./?tour', home).href
+    const tourMark = document.createElement('span')
+    tourMark.setAttribute('aria-hidden', 'true')
+    tourMark.textContent = '▶'
+    tourLink.append(tourMark, document.createTextNode('Guided tour'))
+    tourLink.addEventListener('click', event => {
+      if (!window.KMTour) return
+      event.preventDefault()
+      window.KMTour.start()
+    })
+    tourItem.append(tourLink)
+    menu.append(tourItem)
 
     group.append(link, toggle, menu)
     const links = () => Array.from(menu.querySelectorAll('a'))
@@ -279,6 +297,10 @@
       onViewChange: id => setView(id ?? '2d'),
     })
     if (picker) {
+      // Onboarding tour targets (src/tour/steps.ts).
+      picker.element.dataset.tour = 'asd-layers'
+      picker.element.querySelector('.asd-layers-view[data-view="airport"]')?.setAttribute('data-tour', 'aerodrome-3d')
+      picker.element.querySelector('.asd-layers-view[data-view="3d"]')?.setAttribute('data-tour', 'airspace-3d')
       scope.onPreviews(previews => picker.setPreviews(previews))
       scope.onStyleChange(id => picker.setValue(id))
     }
@@ -320,11 +342,13 @@
     const hero = document.querySelector('#top')
     if (!hero) return false
     hero.classList.add('asd-hero')
+    hero.dataset.tour = 'asd'
     mountHeroMap(hero)
 
     const nav = document.querySelector('nav[aria-label="Primary"]')
     const list = nav?.querySelector('ul')
     if (!list) return false
+    nav.dataset.tour = 'main-navigation'
 
     if (!list.querySelector('.asd-static-uiux')) list.append(createUiuxNavItem())
 

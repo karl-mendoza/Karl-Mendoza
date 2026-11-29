@@ -20,7 +20,11 @@
  *   offLabel: '2D', onViewChange(id | null), viewsFirst: false,          // viewsFirst: views lead the row
  *   viewControls: { [viewId]: { adjust: [id], details: [id], hints: { id: text } } }, // what Adjust and More offer in a view
  *   toggle: { label, offLabel, description, pressed, onChange(on) },   // older single-view form
- * }) → { setPreviews({ id: url }), setValue(id), setActiveView(id | null), setToggle(on), destroy() }
+ * }) → { setPreviews({ id: url }), setValue(id), setActiveView(id | null), setToggle(on), hold(on), destroy() }
+ *
+ * hold(true) opens the panel and keeps it open (pointer leaving, focus leaving and
+ * clicks elsewhere do not close it) until hold(false): the onboarding tour (src/tour)
+ * uses it while it describes the layers.
  */
 (() => {
   'use strict'
@@ -298,10 +302,12 @@
     }
 
     let open = false
+    let held = false
     let closeTimer = 0
     let activePopover = null
     function setOpen(next) {
       window.clearTimeout(closeTimer)
+      if (!next && held) return
       if (open === next) return
       open = next
       root.classList.toggle('is-open', open)
@@ -384,6 +390,12 @@
       /** Shows a view (3D, Airport) or none (the 2D map) without reporting it. */
       setActiveView(viewId) {
         setActive(viewId ?? null, false)
+      },
+      /** Keeps the panel open (true) until released (false); released, it closes unless pointed at or focused. */
+      hold(on) {
+        held = Boolean(on)
+        if (held) setOpen(true)
+        else if (!root.matches(':hover') && !root.contains(document.activeElement)) setOpen(false)
       },
       /** Older single-view form: the first view on or off. */
       setToggle(on) {
