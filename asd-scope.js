@@ -21,7 +21,12 @@
  * Exposes window.KMAsdScope.mount(heroElement) → { layer, canvas, styles,
  * style, setStyle(id), details, setLayer(id, on), onPreviews(fn), stats(),
  * setTechnologies(list), attachViewport(KMMapViewport), geography, traffic(),
- * palette, setDrawingPaused(on) }. Technology strips
+ * palette, setDrawingPaused(on) }. KMAsdScope.mount(hero, { deferBackground }) — deferBackground:
+ * the page opens in a 3D view, so the 2D picture is neither drawn nor built until it is first
+ * shown (setDrawingPaused(false)) or a style is prepared (prepareStyle); until then the hero
+ * has .asd-2d-idle.
+ *
+ * Technology strips
  * set to ACTIVE (Technology Bays) fly as traffic on the Terrain style. The
  * read-only geography and traffic() snapshot feed the 3D view (src/asd3d),
  * which shows the same simulation while the 2D drawing is paused. With a viewport attached the picture
@@ -222,7 +227,7 @@
   }
 
   /* ---------------------------------------------------------------- scope -- */
-  function createScope(hero, canvas) {
+  function createScope(hero, canvas, options = {}) {
     const ctx = canvas.getContext('2d')
     const mapCanvas = document.createElement('canvas')
     const mapCtx = mapCanvas.getContext('2d')
@@ -254,7 +259,13 @@
     let S = 8
     let mapKey = ''
     let staticDrawQueued = false
-    let drawPaused = false // 3D view open: the simulation keeps running, the 2D picture is not drawn
+    // An opening 3D view (options.deferBackground): nothing of the 2D picture is drawn or
+    // built — no world, no reveal, no grid backdrop — until it is first needed (2D shown,
+    // or a style prepared for the picker); the simulation runs from the start (the 3D views read it).
+    const deferBackground = Boolean(options.deferBackground)
+    let backgroundStarted = false
+    const pendingRasters = new Set()
+    let drawPaused = deferBackground // 3D view open: the simulation keeps running, the 2D picture is not drawn
     // Map details on load: all overlays on (incl. airways & fixes and weather).
     const layers = { airways: true, airspace: true, rings: true, weather: true, labels: true }
     // Default 2D style on page load: plain Radar. The page opens in the Aerodrome 3D view, and the
@@ -1873,7 +1884,7 @@
     refresh()
     buildPreviews()
 
-    // Initial load: the canvas stays hidden (the hero's own backdrop shows) until
+    // First use of the 2D background: the canvas stays hidden (the hero's own backdrop shows) until
     // the first-pass world is ready, then the complete picture fades in once,
     // so a world-dependent default style never flashes as plain radar first.
     const revealed = { done: false }
@@ -1903,7 +1914,15 @@
       requestStaticDraw()
     }
 
-    if (firstWorld) {
+    /** Builds the 2D background (once): the generated world, then the picture fades in. */
+    function startBackground() {
+      if (backgroundStarted) return
+      backgroundStarted = true
+      hero.classList.remove('asd-2d-idle')
+      if (!firstWorld) {
+        reveal()
+        return
+      }
       firstWorld
         .build()
         .then(() => {
@@ -1911,6 +1930,9 @@
           // itself fades in), so there is no second ramp.
           worldReadyAt = performance.now() - WORLD_FADE_MS
           adoptWorld(firstWorld, { crossfade: false })
+          // Styles prepared before the world was ready (the picker's Terrain thumbnail).
+          for (const id of pendingRasters) if (!firstWorld.raster(id, theme)) ensureRaster(id)
+          pendingRasters.clear()
           requestAnimationFrame(() => requestAnimationFrame(reveal))
           // Full resolution next, in the background.
           const fullWorld = window.KMAsdWorld.create({ ...worldOptions, res: window.innerWidth < 720 ? 2 : 3, styles: style === 'terrain' ? ['terrain'] : [] })
@@ -1922,9 +1944,10 @@
         })
       // Never keep the background hidden for long, whatever happens.
       window.setTimeout(reveal, 2500)
-    } else {
-      reveal()
     }
+
+    if (deferBackground) hero.classList.add('asd-2d-idle')
+    else startBackground()
 
     let resizeQueued = false
     new ResizeObserver(() => {
@@ -1958,7 +1981,10 @@
       setStyle,
       /** Builds a style's background (the Terrain relief) ahead of use, e.g. when the style picker opens. */
       prepareStyle(id) {
-        if (id === 'terrain' && world?.ready && !world.raster(id, theme)) ensureRaster(id)
+        startBackground()
+        if (id !== 'terrain') return
+        if (!world?.ready) pendingRasters.add(id)
+        else if (!world.raster(id, theme)) ensureRaster(id)
       },
       /** Called with the new style id whenever it changes (from any source). */
       onStyleChange(fn) {
@@ -2023,6 +2049,7 @@
       },
       /** Pauses drawing the 2D picture (the simulation keeps running), e.g. while the 3D view shows. */
       setDrawingPaused(on) {
+        if (!on) startBackground() // the 2D picture's first showing builds its background
         if (drawPaused === Boolean(on)) return
         drawPaused = Boolean(on)
         if (drawPaused) return
@@ -2093,7 +2120,7 @@
   }
 
   /** Mounts once per hero; returns the scope API (or the existing one). */
-  function mount(hero) {
+  function mount(hero, options = {}) {
     if (!hero) return null
     if (hero.kmAsdScope) return hero.kmAsdScope
     let layer = hero.querySelector(':scope > .asd-map-layer')
@@ -2111,7 +2138,7 @@
     layer.replaceChildren(canvas)
     try {
       // Extend the API object itself: spreading it would freeze its getters.
-      const api = createScope(hero, canvas)
+      const api = createScope(hero, canvas, options)
       api.layer = layer
       api.canvas = canvas
       hero.kmAsdScope = api

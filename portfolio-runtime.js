@@ -225,9 +225,12 @@
   /** The hero opens in this view: 'airport' (KMND in 3D), '3d' (the area in 3D) or '2d'. */
   const DEFAULT_VIEW = 'airport'
   const VIEWS_3D = ['3d', 'airport']
+  const VIEW_NAMES = { airport: 'Aerodrome 3D', '3d': 'Airspace 3D' }
 
   function mountHeroMap(hero) {
-    const scope = window.KMAsdScope?.mount(hero)
+    // Opening in a 3D view, only that view loads: the 2D picture is neither drawn nor built
+    // (no world, no grid backdrop) until it is first shown or the style picker opens.
+    const scope = window.KMAsdScope?.mount(hero, { deferBackground: DEFAULT_VIEW !== '2d' })
     if (!scope || hero.kmMap || !window.KMMapViewport) return
 
     const layer = scope.layer
@@ -305,6 +308,13 @@
       scope.onStyleChange(id => picker.setValue(id))
     }
 
+    // While a 3D view loads: a status beside the layer tile. CSS shows it only after a short
+    // delay (a quick load never shows it) and only until the scene is ready (App.css).
+    const loading = document.createElement('p')
+    loading.className = 'asd-3d-loading'
+    loading.setAttribute('role', 'status')
+    hero.append(loading)
+
     // 2D ⇄ 3D. The 3D view (loaded on first use by src/asd3d/main.ts) listens
     // for "km:asd-view" and, once its scene shows, pauses the 2D drawing; the 2D
     // scope keeps simulating, so both views show one traffic picture. The 2D map,
@@ -318,6 +328,7 @@
       const wasFocused = on && (layer.contains(document.activeElement) || controls?.element?.contains(document.activeElement))
       hero.dataset.asdView = view
       hero.classList.toggle('asd-3d', on)
+      loading.textContent = on ? `Loading ${VIEW_NAMES[view]}` : ''
       if (!on) scope.setDrawingPaused(false)
       viewport.enabled = !on
       layer.inert = on
