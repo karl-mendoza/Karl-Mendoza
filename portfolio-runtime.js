@@ -381,7 +381,15 @@
 
     syncModeSwitch()
     // Aviation-themed "back to top" (public/back-to-top.js), mounted once.
-    if (!document.querySelector('.asd-totop')) window.KMBackToTop?.mount({ focusTarget: () => nav.querySelector(':scope > a') })
+    // On phones the map controls sit at the hero's bottom, in the button's corner: it appears
+    // only once they have scrolled clear of it (elsewhere after 60% of a screen, as before).
+    const phone = window.matchMedia('(max-width: 767px)')
+    const showAfter = () => {
+      const after = window.innerHeight * 0.6
+      if (!phone.matches) return after
+      return Math.max(after, hero.offsetTop + hero.offsetHeight - window.innerHeight + 120)
+    }
+    if (!document.querySelector('.asd-totop')) window.KMBackToTop?.mount({ focusTarget: () => nav.querySelector(':scope > a'), showAfter })
     return true
   }
 
