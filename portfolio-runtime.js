@@ -66,6 +66,7 @@
   const uiuxPages = [
     { number: '03.1', label: 'Design System', path: '/ui-ux/design-system' },
     { number: '03.2', label: 'Application User Manual', path: '/ui-ux/user-manual' },
+    { number: '03.3', label: 'UI/UX Checklist Scanner', path: '/ui-ux/quality-scanner' },
   ]
   const desktopHover = window.matchMedia?.('(min-width: 721px) and (hover: hover) and (pointer: fine)')
 

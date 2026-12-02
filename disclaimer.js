@@ -22,7 +22,7 @@
 (() => {
   const KEY = 'karl.disclaimer'
   const VERSION = '3' // bumped: every visitor sees the gate again, now with the password
-  const PASSWORD_HASH = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
+  const PASSWORD_HASH = '408c7c5887a0f3905767754f424989b0089c14ac502d7f851d11b31ea2d1baa6'
   // Changing the wording (VERSION) or the password asks everyone again.
   const ACCEPTED = `${VERSION}:${PASSWORD_HASH.slice(0, 12)}`
 
