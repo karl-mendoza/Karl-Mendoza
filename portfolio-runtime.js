@@ -40,6 +40,23 @@
     if (!savedTheme) applyTheme(event.matches ? 'light' : 'dark')
   })
 
+  /* ------------------------------------------------------ 01 Resume ---- */
+  // "01 Resume": Karl's interactive resume (app.html#/resume, src/resume), first
+  // in the menu — the same link as src/components/site/SiteHeader.tsx, styled
+  // like the menu's own section links.
+  function createResumeNavItem() {
+    const item = document.createElement('li')
+    const link = document.createElement('a')
+    link.className = 'asd-static-resume relative whitespace-nowrap py-1 transition hover:text-foreground'
+    link.href = appLink('/resume')
+    const number = document.createElement('span')
+    number.className = 'mr-1.5 text-ok'
+    number.textContent = '01'
+    link.append(number, document.createTextNode('Resume'))
+    item.append(link)
+    return item
+  }
+
   /* ------------------------------------------------- UI/UX sub-menu ---- */
   // "03 UI/UX" plus its pages (Design System, Application User Manual) and the
   // Guided tour (src/tour: replays the onboarding tour in place): the same markup,
@@ -361,6 +378,7 @@
     if (!list) return false
     nav.dataset.tour = 'main-navigation'
 
+    if (!list.querySelector('.asd-static-resume')) list.prepend(createResumeNavItem())
     if (!list.querySelector('.asd-static-uiux')) list.append(createUiuxNavItem())
 
     // Header tools (DAY / NIGHT switch): a group that is a direct child
