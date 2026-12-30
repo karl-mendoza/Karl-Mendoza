@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Disclaimer | Karl Mendoza</title>
+    <meta name="description" content="What the information on karlmendoza.com is meant for, how far you can rely on it, and the limits of liability." />
+    <meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#e8eaec" media="(prefers-color-scheme: light)" />
+    <link rel="canonical" href="https://karlmendoza.com/legal/disclaimer/" />
+    <link rel="icon" href="../../icon.svg" type="image/svg+xml" />
+    <script>
+      // The theme of the last visit, before anything is painted.
+      try {
+        var kept = localStorage.getItem('karl-mendoza.theme')
+        document.documentElement.dataset.theme = kept === 'dark' || kept === 'light' ? kept : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" crossorigin href="../../assets/legal-BslaffjW.css">
+  </head>
+  <body>
+    <header class="bar">
+      <a class="bar-name" href="../../">Karl Mendoza</a>
+      <nav aria-label="Menu">
+        <a href="../../">Home</a>
+        <a href="../../#about">About</a>
+        <a href="../../#portfolio">Portfolio</a>
+        <a href="../../#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="title">
+        <h1>Disclaimer</h1>
+        <p>Last updated: <time datetime="2026-12-30">December 30, 2026</time></p>
+      </div>
+
+      <div class="text">
+        <p class="lead">This website introduces Karl Mendoza and his work. It is for general information only.</p>
+        <ul>
+          <li>It is not professional, technical or legal advice, and it is not an offer.</li>
+          <li>It is prepared with care, but there is no guarantee that it is complete, accurate or current.</li>
+          <li>Services, information and website content may be updated without prior notice.</li>
+          <li>Where a translation differs from the English text, the English text applies.</li>
+          <li>The aviation portfolio shows simulated traffic. Do not use it for real navigation, flight planning or air traffic control.</li>
+        </ul>
+        <p>As far as the law allows, Karl Mendoza is not liable for any loss or damage that results from using this website, its content or its links.</p>
+        <p>Found a mistake? Please write to him on <a href="https://www.linkedin.com/in/karlmendoza/">LinkedIn</a>.</p>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-line">
+        <p>© <span data-year>2026</span> Karl Mendoza. All rights reserved.</p>
+        <nav aria-label="Legal">
+          <a href="../../legal/disclaimer/" aria-current="page">Disclaimer</a>
+          <a href="../../legal/privacy-policy/">Privacy Policy</a>
+          <a href="../../legal/copyright/">Copyright</a>
+        </nav>
+      </div>
+    </footer>
+    <script>
+      // The year of today.
+      document.querySelectorAll('[data-year]').forEach(function (e) { e.textContent = new Date().getFullYear() })
+    </script>
+  </body>
+</html>

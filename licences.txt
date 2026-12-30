@@ -89,6 +89,30 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+=== Picture of the flag of Saudi Arabia: flag-icons 7.10.0, https://github.com/lipis/flag-icons ===
+
+The MIT License (MIT)
+
+Copyright (c) 2013 Panayiotis Lipiridis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
 === GSAP, https://gsap.com ===
 
 Copyright GreenSock. Used under the Standard "no charge" licence: https://gsap.com/standard-license
@@ -284,6 +308,53 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+=== Smaller libraries and Tailwind CSS ===
+
+MIT License, for each of these:
+
+@babel/runtime: Copyright (c) 2014-present Sebastian McKenzie and other contributors
+@monogrid/gainmap-js: Copyright (c) 2023 MONOGRID
+fflate: Copyright (c) 2026 Arjun Barrett
+its-fine: Copyright (c) 2022-2025 Poimandres
+react-use-measure: Copyright (c) 2019-2025 Poimandres
+suspend-react: Copyright (c) 2021 Paul Henschel
+tailwindcss: Copyright (c) Tailwind Labs, Inc.
+use-sync-external-store: Copyright (c) Meta Platforms, Inc. and affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+=== Typefaces of the two large words ===
+
+The words beside the portrait are outlines of letters from these typefaces. All of them come under the SIL Open Font License 1.1, whose text
+follows below. English, French, Spanish, German, Portuguese, Italian and Filipino use Source Serif 4 and Source Code Pro, which are named there, too.
+
+Amiri (Arabic): Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri)
+Noto Kufi Arabic (Arabic): Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+Tiro Devanagari Hindi (Hindi): Copyright 2020 The Indigo Project Authors (https://github.com/TiroTypeworks/Indigo)
+IBM Plex Sans Devanagari (Hindi): Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+Klee One (Japanese): Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
+M PLUS 1 Code (Japanese): Copyright 2021 The M+ FONTS Project Authors (https://github.com/coz-m/MPLUS_FONTS)
+Gowun Batang (Korean): Copyright 2021 The Gowun Batang Project Authors (https://github.com/yangheeryu/Gowun-Batang)
+Nanum Gothic Coding (Korean): Copyright (c) 2010, NHN Corporation (http://www.nhncorp.com), with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver NanumBrush, NanumPen, Naver NanumPen
+LXGW WenKai (Chinese): Copyright 2021-2023 LXGW (https://github.com/lxgw/LxgwWenKai), Copyright 2020 The Klee Project Authors
+Noto Sans SC (Chinese): Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
 
 === @fontsource-variable/antonio ===
 

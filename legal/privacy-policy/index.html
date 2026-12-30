@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Privacy Policy | Karl Mendoza</title>
+    <meta name="description" content="What happens to your personal information when you visit karlmendoza.com: no contact form, no cookies, no analytics, and settings that stay in your browser." />
+    <meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#e8eaec" media="(prefers-color-scheme: light)" />
+    <link rel="canonical" href="https://karlmendoza.com/legal/privacy-policy/" />
+    <link rel="icon" href="../../icon.svg" type="image/svg+xml" />
+    <script>
+      // The theme of the last visit, before anything is painted.
+      try {
+        var kept = localStorage.getItem('karl-mendoza.theme')
+        document.documentElement.dataset.theme = kept === 'dark' || kept === 'light' ? kept : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" crossorigin href="../../assets/legal-BslaffjW.css">
+  </head>
+  <body>
+    <header class="bar">
+      <a class="bar-name" href="../../">Karl Mendoza</a>
+      <nav aria-label="Menu">
+        <a href="../../">Home</a>
+        <a href="../../#about">About</a>
+        <a href="../../#portfolio">Portfolio</a>
+        <a href="../../#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="title">
+        <h1>Privacy Policy</h1>
+        <p>Last updated: <time datetime="2026-12-30">December 30, 2026</time></p>
+      </div>
+
+      <div class="text">
+        <p class="lead">This website works without knowing who you are.</p>
+        <ul>
+          <li>It has no contact form, no user accounts, no cookies, no analytics and no advertising.</li>
+          <li>Your settings, such as language and theme, stay in your own browser.</li>
+          <li>The companies that host the website are based in the United States. They record technical data, such as your IP address. See the privacy statements of <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> and <a href="https://vercel.com/legal/privacy-notice">Vercel</a>.</li>
+          <li>Karl Mendoza does not sell personal information. He shares it only with your consent, or where the law requires or permits it.</li>
+          <li>He keeps your messages only as long as he needs them or the law requires. You can ask him to delete them.</li>
+        </ul>
+        <p>This policy does not cover the <a href="https://karlmendoza.com/portfolio/aviation/">aviation portfolio</a>, which is a separate application.</p>
+        <p>For questions and requests, write to Karl Mendoza on <a href="https://www.linkedin.com/in/karlmendoza/">LinkedIn</a>.</p>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-line">
+        <p>© <span data-year>2026</span> Karl Mendoza. All rights reserved.</p>
+        <nav aria-label="Legal">
+          <a href="../../legal/disclaimer/">Disclaimer</a>
+          <a href="../../legal/privacy-policy/" aria-current="page">Privacy Policy</a>
+          <a href="../../legal/copyright/">Copyright</a>
+        </nav>
+      </div>
+    </footer>
+    <script>
+      // The year of today.
+      document.querySelectorAll('[data-year]').forEach(function (e) { e.textContent = new Date().getFullYear() })
+    </script>
+  </body>
+</html>
