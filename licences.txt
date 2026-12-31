@@ -43,6 +43,18 @@ All names and logos are trademarks of their owners. Here they only name the
 technologies Karl Mendoza has worked with. None of the owners is connected with
 this app or endorses it.
 
+=== Logos of schools and of those who issued certificates ===
+
+These logos belong to the schools and companies they stand for. They are shown
+only beside the name of their owner, to say where Karl Mendoza has learned.
+None of the owners is connected with this app or endorses it.
+
+They come from the websites of Holy Trinity University (htu.edu.ph), Colegio de
+San Juan de Letran (letran.edu.ph), Nanyang Academy of Fine Arts (nafa.edu.sg),
+Nielsen Norman Group (nngroup.com) and Human Factors International
+(humanfactors.com). Those of Google and Udemy come from Wikimedia Commons, the
+one of the Project Management Institute from Wikipedia.
+
 === Signs without a logo: Lucide 1.97.0, https://lucide.dev ===
 
 ISC License
