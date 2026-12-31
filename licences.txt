@@ -89,30 +89,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-=== Picture of the flag of Saudi Arabia: flag-icons 7.10.0, https://github.com/lipis/flag-icons ===
-
-The MIT License (MIT)
-
-Copyright (c) 2013 Panayiotis Lipiridis
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
 === GSAP, https://gsap.com ===
 
 Copyright GreenSock. Used under the Standard "no charge" licence: https://gsap.com/standard-license
@@ -343,10 +319,8 @@ SOFTWARE.
 === Typefaces of the two large words ===
 
 The words beside the portrait are outlines of letters from these typefaces. All of them come under the SIL Open Font License 1.1, whose text
-follows below. English, French, Spanish, German, Portuguese, Italian and Filipino use Source Serif 4 and Source Code Pro, which are named there, too.
+follows below. English, French, Spanish, German, Italian and Filipino use Source Serif 4 and Source Code Pro, which are named there, too.
 
-Amiri (Arabic): Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri)
-Noto Kufi Arabic (Arabic): Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
 Tiro Devanagari Hindi (Hindi): Copyright 2020 The Indigo Project Authors (https://github.com/TiroTypeworks/Indigo)
 IBM Plex Sans Devanagari (Hindi): Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
 Klee One (Japanese): Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
