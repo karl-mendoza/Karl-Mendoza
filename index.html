@@ -5,20 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Karl Mendoza: design and code</title>
     <meta name="description" content="Karl Mendoza designs and builds web applications. One face, two worlds, 30 years of experience, as a 3D portrait you can turn." />
-    <meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#e8eaec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0f11" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <script>
-      // The theme of the last visit, before anything is painted.
+      // The page is dark, unless the visitor has chosen the light theme: that has to be known before anything is painted.
       try {
-        var kept = localStorage.getItem('karl-mendoza.theme')
-        document.documentElement.dataset.theme = kept === 'dark' || kept === 'light' ? kept : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        if (localStorage.getItem('karl-mendoza.theme') === 'light') {
+          document.documentElement.dataset.theme = 'light'
+          document.querySelector('meta[name="theme-color"]').content = '#e8eaec'
+        }
       } catch (e) {}
     </script>
-    <script type="module" crossorigin src="./assets/index-BRhKspr1.js"></script>
+    <script type="module" crossorigin src="./assets/index-B6ebRoS2.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BLXQ4ufn.js">
     <link rel="modulepreload" crossorigin href="./assets/react-CjpGzCa_.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-FGnShNFe.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-Cq6wu0IE.css">
   </head>
   <body>
     <div id="root"></div>

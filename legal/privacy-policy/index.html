@@ -5,15 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Privacy Policy | Karl Mendoza</title>
     <meta name="description" content="What happens to your personal information when you visit karlmendoza.com: no contact form, no cookies, no analytics, and settings that stay in your browser." />
-    <meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#e8eaec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0f11" />
     <link rel="canonical" href="https://karlmendoza.com/legal/privacy-policy/" />
     <link rel="icon" href="../../icon.svg" type="image/svg+xml" />
     <script>
-      // The theme of the last visit, before anything is painted.
+      // The page is dark, unless the visitor has chosen the light theme: that has to be known before anything is painted.
       try {
-        var kept = localStorage.getItem('karl-mendoza.theme')
-        document.documentElement.dataset.theme = kept === 'dark' || kept === 'light' ? kept : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        if (localStorage.getItem('karl-mendoza.theme') === 'light') {
+          document.documentElement.dataset.theme = 'light'
+          document.querySelector('meta[name="theme-color"]').content = '#e8eaec'
+        }
       } catch (e) {}
     </script>
     <link rel="stylesheet" crossorigin href="../../assets/legal-BslaffjW.css">
